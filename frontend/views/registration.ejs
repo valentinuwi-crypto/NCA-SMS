@@ -1,0 +1,24 @@
+<header class="page-header"><p class="eyebrow">Registration</p><h1>New Registration</h1></header>
+<form method="post" action="/registration" data-enhance="true" class="card">
+  <div class="form-grid">
+    <div class="form-group"><label>First name</label><input name="firstName" required></div>
+    <div class="form-group"><label>Last name</label><input name="lastName" required></div>
+    <div class="form-group"><label>Gender</label><select name="gender" required><option value="MALE">Male</option><option value="FEMALE">Female</option></select></div>
+    <div class="form-group"><label>Date of birth</label><input name="dateOfBirth" type="date" required></div>
+    <div class="form-group"><label>Class</label><select name="schoolClassId" required><% classes.forEach((item) => { %><option value="<%= item.id %>"><%= item.name %></option><% }) %></select></div>
+    <div class="form-group"><label>Academic year</label><select name="academicYearId" required><% years.forEach((item) => { %><option value="<%= item.id %>"><%= item.name %></option><% }) %></select></div>
+    <div class="form-group"><label>Admission date</label><input name="admissionDate" type="date" required></div>
+    <div class="form-group"><label>Province</label><input name="province"></div>
+    <div class="form-group"><label>District</label><input name="district"></div>
+    <div class="form-group"><label>Sector</label><input name="sector"></div>
+    <div class="form-group"><label>Cell</label><input name="cell"></div>
+    <div class="form-group"><label>Village</label><input name="village"></div>
+    <div class="form-group"><label>Father name</label><input name="fatherName"></div>
+    <div class="form-group"><label>Father ID number</label><input name="fatherIdNumber"></div>
+    <div class="form-group"><label>Father phone</label><input name="fatherPhone"></div>
+    <div class="form-group"><label>Mother name</label><input name="motherName"></div>
+    <div class="form-group"><label>Mother ID number</label><input name="motherIdNumber"></div>
+    <div class="form-group"><label>Mother phone</label><input name="motherPhone"></div>
+  </div>
+  <button class="btn btn-primary" type="submit">Register learner</button>
+</form>

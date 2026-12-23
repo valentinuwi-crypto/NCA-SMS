@@ -1,0 +1,4 @@
+<header class="page-header"><p class="eyebrow">Marks</p><h1>Gradebook</h1></header>
+<div class="table-wrap"><table><thead><tr><th>Assessment</th><th>Score</th><th>Maximum</th><th>Grade</th></tr></thead><tbody>
+<% marks.forEach((mark) => { %><tr><td><%= mark.assessmentName %></td><td><%= mark.score %></td><td><%= mark.maxScore %></td><td><%= mark.grade %></td></tr><% }) %>
+</tbody></table></div>

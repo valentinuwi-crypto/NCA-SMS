@@ -1,0 +1,273 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  password   String   @db.VarChar(128)
+  lastLogin  DateTime? @map("last_login") @db.Timestamptz(6)
+  isSuperuser Boolean @map("is_superuser")
+  username   String   @unique @db.VarChar(150)
+  firstName  String   @map("first_name") @db.VarChar(150)
+  lastName   String   @map("last_name") @db.VarChar(150)
+  email      String   @db.VarChar(254)
+  isStaff    Boolean  @map("is_staff")
+  isActive   Boolean  @map("is_active")
+  dateJoined DateTime @default(now()) @map("date_joined") @db.Timestamptz(6)
+  role       String   @db.VarChar(20)
+
+  @@map("accounts_user")
+}
+
+model SchoolClass {
+  id             Int      @id @default(autoincrement())
+  name           String   @db.VarChar(100)
+  gradeLevel     String   @map("grade_level") @db.VarChar(50)
+  section        String   @db.VarChar(50)
+  capacity       Int
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  classTeacherId Int?     @map("class_teacher_id")
+  createdById    Int?     @map("created_by_id")
+
+  @@map("school_schoolclass")
+}
+
+model Parent {
+  id          Int      @id @default(autoincrement())
+  fullName    String   @map("full_name") @db.VarChar(150)
+  relationship String  @db.VarChar(20)
+  phoneNumber String   @map("phone_number") @db.VarChar(30)
+  idNumber    String   @unique @map("id_number") @db.VarChar(50)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdById Int?     @map("created_by_id")
+
+  @@map("school_parent")
+}
+
+model Student {
+  id            Int      @id @default(autoincrement())
+  firstName     String   @map("first_name") @db.VarChar(100)
+  lastName      String   @map("last_name") @db.VarChar(100)
+  gender        String   @db.VarChar(10)
+  dateOfBirth   DateTime @map("date_of_birth") @db.Date
+  province      String   @db.VarChar(100)
+  district      String   @db.VarChar(100)
+  sector        String   @db.VarChar(100)
+  cell          String   @db.VarChar(100)
+  village       String   @db.VarChar(100)
+  admissionDate DateTime @map("admission_date") @db.Date
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdById   Int?     @map("created_by_id")
+  fatherId      Int?     @map("father_id")
+  motherId      Int?     @map("mother_id")
+  schoolClassId Int?     @map("school_class_id")
+
+  @@map("school_student")
+}
+
+model Enrollment {
+  id             Int      @id @default(autoincrement())
+  status         String   @db.VarChar(20)
+  enrolledOn     DateTime @map("enrolled_on") @db.Date
+  decisionDate   DateTime? @map("decision_date") @db.Date
+  notes          String
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdById    Int?     @map("created_by_id")
+  academicYearId Int      @map("academic_year_id")
+  schoolClassId  Int      @map("school_class_id")
+  studentId      Int      @map("student_id")
+
+  @@unique([studentId, academicYearId], name: "unique_enrollment_per_student_year")
+  @@map("school_enrollment")
+}
+
+model SchoolProfile {
+  id         Int      @id @default(autoincrement())
+  schoolName String   @map("school_name") @db.VarChar(150)
+  tagline    String   @db.VarChar(200)
+  phone      String   @db.VarChar(50)
+  email      String   @db.VarChar(254)
+  address    String   @db.VarChar(255)
+  website    String   @db.VarChar(200)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("school_schoolprofile")
+}
+
+model Announcement {
+  id        Int      @id @default(autoincrement())
+  title     String   @db.VarChar(200)
+  message   String
+  isActive  Boolean  @map("is_active")
+  startDate DateTime? @map("start_date") @db.Date
+  endDate   DateTime? @map("end_date") @db.Date
+  order     Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("school_announcement")
+}
+
+model AcademicYear {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  name      String   @unique @db.VarChar(20)
+  startDate DateTime? @map("start_date") @db.Date
+  endDate   DateTime? @map("end_date") @db.Date
+  isActive  Boolean  @map("is_active")
+  createdById Int?   @map("created_by_id")
+
+  @@map("academics_academicyear")
+}
+
+model Term {
+  id             Int      @id @default(autoincrement())
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  name           String   @db.VarChar(50)
+  startDate      DateTime? @map("start_date") @db.Date
+  endDate        DateTime? @map("end_date") @db.Date
+  order          Int
+  isActive       Boolean  @map("is_active")
+  academicYearId Int      @map("academic_year_id")
+  createdById    Int?     @map("created_by_id")
+
+  @@unique([academicYearId, name], name: "unique_term_per_academic_year")
+  @@map("academics_term")
+}
+
+model Subject {
+  id          Int      @id @default(autoincrement())
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  name        String   @unique @db.VarChar(120)
+  code        String?  @unique @db.VarChar(30)
+  description String
+  isActive    Boolean  @map("is_active")
+  createdById Int?     @map("created_by_id")
+
+  @@map("academics_subject")
+}
+
+model ClassSubject {
+  id            Int      @id @default(autoincrement())
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  schoolClassId Int      @map("school_class_id")
+  subjectId     Int      @map("subject_id")
+  teacherId     Int?     @map("teacher_id")
+  termId        Int?     @map("term_id")
+  createdById   Int?     @map("created_by_id")
+
+  @@unique([schoolClassId, subjectId, termId], name: "unique_subject_per_class_term")
+  @@map("academics_classsubject")
+}
+
+model Note {
+  id          Int      @id @default(autoincrement())
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  title       String   @db.VarChar(200)
+  description String
+  resourceUrl String   @map("resource_url") @db.VarChar(200)
+  subjectId   Int?     @map("subject_id")
+  createdById Int?     @map("created_by_id")
+
+  @@map("academics_note")
+}
+
+model Exam {
+  id              Int      @id @default(autoincrement())
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  title           String   @db.VarChar(200)
+  examDate        DateTime? @map("exam_date") @db.Date
+  durationMinutes Int      @map("duration_minutes")
+  status          String   @db.VarChar(20)
+  instructions    String
+  subjectId       Int?     @map("subject_id")
+  schoolClassId   Int?     @map("school_class_id")
+  termId          Int?     @map("term_id")
+  createdById     Int?     @map("created_by_id")
+
+  @@map("academics_exam")
+}
+
+model Attendance {
+  id            Int      @id @default(autoincrement())
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  date          DateTime @db.Date
+  status        String   @db.VarChar(20)
+  remarks       String   @db.VarChar(255)
+  createdById   Int?     @map("created_by_id")
+  schoolClassId Int      @map("school_class_id")
+  studentId     Int      @map("student_id")
+  termId        Int?     @map("term_id")
+
+  @@unique([studentId, date], name: "unique_student_attendance_date")
+  @@map("academics_attendance")
+}
+
+model Mark {
+  id             Int      @id @default(autoincrement())
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  assessmentName String   @map("assessment_name") @db.VarChar(150)
+  score          Decimal  @db.Decimal(5, 2)
+  maxScore       Decimal  @map("max_score") @db.Decimal(5, 2)
+  grade          String   @db.VarChar(10)
+  remarks        String   @db.VarChar(255)
+  createdById    Int?     @map("created_by_id")
+  studentId      Int      @map("student_id")
+  subjectId      Int      @map("subject_id")
+  schoolClassId  Int?     @map("school_class_id")
+  termId         Int?     @map("term_id")
+
+  @@unique([studentId, subjectId, termId, assessmentName], name: "unique_mark_per_student_subject_term_assessment")
+  @@map("academics_mark")
+}
+
+model Payment {
+  id          Int      @id @default(autoincrement())
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  amount      Decimal  @db.Decimal(10, 2)
+  paymentDate DateTime? @map("payment_date") @db.Date
+  method      String   @db.VarChar(50)
+  reference   String   @db.VarChar(100)
+  status      String   @db.VarChar(20)
+  notes       String
+  studentId   Int      @map("student_id")
+  termId      Int?     @map("term_id")
+  createdById Int?     @map("created_by_id")
+
+  @@map("academics_payment")
+}
+
+model Report {
+  id          Int      @id @default(autoincrement())
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  title       String   @db.VarChar(200)
+  reportType  String   @map("report_type") @db.VarChar(20)
+  periodStart DateTime? @map("period_start") @db.Date
+  periodEnd   DateTime? @map("period_end") @db.Date
+  summary     String
+  fileUrl     String   @map("file_url") @db.VarChar(200)
+  studentId   Int?     @map("student_id")
+  schoolClassId Int?   @map("school_class_id")
+  termId      Int?     @map("term_id")
+  createdById Int?     @map("created_by_id")
+
+  @@map("academics_report")
+}

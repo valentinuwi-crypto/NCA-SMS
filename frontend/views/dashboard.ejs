@@ -1,0 +1,13 @@
+<header class="page-header">
+  <p class="eyebrow">Overview</p>
+  <h1>Dashboard</h1>
+  <p><%= activeYear?.name || 'No active academic year' %> · <%= activeTerm?.name || 'No active term' %></p>
+</header>
+<section class="card-grid">
+  <article class="card"><h2>Learners</h2><p class="stat"><%= stats.studentCount %></p></article>
+  <article class="card"><h2>Classes</h2><p class="stat"><%= stats.classCount %></p></article>
+  <article class="card"><h2>Marks</h2><p class="stat"><%= stats.markCount %></p></article>
+  <article class="card"><h2>Attendance records</h2><p class="stat"><%= stats.attendanceCount %></p></article>
+  <article class="card"><h2>Reports</h2><p class="stat"><%= stats.reportCount %></p></article>
+  <article class="card"><h2>Payments</h2><p class="stat"><%= stats.paymentCount %></p></article>
+</section>

@@ -1,0 +1,4 @@
+<header class="page-header"><p class="eyebrow">Registration</p><h1>Registration Records</h1></header>
+<div class="table-wrap"><table><thead><tr><th>Learner</th><th>Gender</th><th>Date of birth</th><th>Admission date</th></tr></thead><tbody>
+<% students.forEach((student) => { %><tr><td><%= student.firstName %> <%= student.lastName %></td><td><%= student.gender %></td><td><%= formatDate(student.dateOfBirth) %></td><td><%= formatDate(student.admissionDate) %></td></tr><% }) %>
+</tbody></table></div>

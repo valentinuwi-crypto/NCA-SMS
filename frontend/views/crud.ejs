@@ -1,0 +1,85 @@
+<header class="page-header header-row">
+  <div><p class="eyebrow">Management</p><h1><%= title %></h1></div>
+</header>
+
+<% if (canManage) { %>
+<details class="card">
+  <summary><strong>+ Add <%= modelName %></strong></summary>
+  <form method="post" action="<%= createAction %>" data-enhance="true">
+    <input type="hidden" name="action" value="create">
+    <div class="form-grid">
+      <% fields.forEach((field) => { %>
+        <div class="form-group">
+          <label for="create-<%= field.name %>"><%= field.label %></label>
+          <% if (field.type === 'select') { %>
+            <select id="create-<%= field.name %>" name="<%= field.name %>" <%= field.required ? 'required' : '' %>>
+              <option value="">-- Select --</option>
+              <% (field.options || []).forEach((option) => { %><option value="<%= option.value %>"><%= option.label %></option><% }) %>
+            </select>
+          <% } else if (field.type === 'textarea') { %>
+            <textarea id="create-<%= field.name %>" name="<%= field.name %>" <%= field.required ? 'required' : '' %>></textarea>
+          <% } else if (field.type === 'checkbox') { %>
+            <input id="create-<%= field.name %>" name="<%= field.name %>" type="checkbox" checked>
+          <% } else { %>
+            <input id="create-<%= field.name %>" name="<%= field.name %>" type="<%= field.type %>" value="<%= field.value || '' %>" <%= field.step ? `step="${field.step}"` : '' %> <%= field.min ? `min="${field.min}"` : '' %> <%= field.required ? 'required' : '' %>>
+          <% } %>
+        </div>
+      <% }) %>
+    </div>
+    <button class="btn btn-primary" type="submit">Create</button>
+  </form>
+</details>
+<% } %>
+
+<% if (items.length) { %>
+<div class="table-wrap">
+  <table>
+    <thead><tr><% columns.forEach((column) => { %><th><%= column.label %></th><% }) %><% if (canManage) { %><th>Actions</th><% } %></tr></thead>
+    <tbody>
+      <% items.forEach((item) => { %>
+      <tr>
+        <% columns.forEach((column) => { %><td><%= item[column.key] ?? '-' %></td><% }) %>
+        <% if (canManage) { %>
+        <td>
+          <details>
+            <summary>Edit</summary>
+            <form method="post" action="<%= createAction %>" data-enhance="true">
+              <input type="hidden" name="action" value="update">
+              <input type="hidden" name="id" value="<%= item.id %>">
+              <% fields.forEach((field) => { %>
+                <div class="form-group">
+                  <label><%= field.label %></label>
+                  <% if (field.type === 'select') { %>
+                    <select name="<%= field.name %>" <%= field.required ? 'required' : '' %>>
+                      <option value="">-- Select --</option>
+                      <% (field.options || []).forEach((option) => { %>
+                        <option value="<%= option.value %>" <%= String(item[field.name]) === String(option.value) ? 'selected' : '' %>><%= option.label %></option>
+                      <% }) %>
+                    </select>
+                  <% } else if (field.type === 'textarea') { %>
+                    <textarea name="<%= field.name %>"><%= item[field.name] || '' %></textarea>
+                  <% } else if (field.type === 'checkbox') { %>
+                    <input name="<%= field.name %>" type="checkbox" <%= item[field.name] === 'Yes' ? 'checked' : '' %>>
+                  <% } else { %>
+                    <input name="<%= field.name %>" type="<%= field.type %>" value="<%= item[field.name] ?? '' %>" <%= field.step ? `step="${field.step}"` : '' %> <%= field.required ? 'required' : '' %>>
+                  <% } %>
+                </div>
+              <% }) %>
+              <button class="btn btn-secondary" type="submit">Save</button>
+            </form>
+          </details>
+          <form method="post" action="<%= createAction %>" onsubmit="return confirm('Delete this record?')">
+            <input type="hidden" name="action" value="delete">
+            <input type="hidden" name="id" value="<%= item.id %>">
+            <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+          </form>
+        </td>
+        <% } %>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } else { %>
+<div class="empty-state"><h3>No records yet</h3><p>Create the first record above.</p></div>
+<% } %>

@@ -1,0 +1,9 @@
+<header class="page-header"><p class="eyebrow">Reports</p><h1>Report Cards</h1></header>
+<form method="get" action="/reports/card" class="card">
+  <div class="form-grid">
+    <div class="form-group"><label>Learner</label><select name="studentId"><% students.forEach((item) => { %><option value="<%= item.id %>"><%= item.firstName %> <%= item.lastName %></option><% }) %></select></div>
+    <div class="form-group"><label>Class</label><select name="classId"><% classes.forEach((item) => { %><option value="<%= item.id %>"><%= item.name %></option><% }) %></select></div>
+    <div class="form-group"><label>Term</label><select name="termId"><% terms.forEach((item) => { %><option value="<%= item.id %>"><%= item.name %></option><% }) %></select></div>
+  </div>
+  <button class="btn btn-primary" type="submit">Generate report card</button>
+</form>

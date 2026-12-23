@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof title !== 'undefined' ? title : 'NCA School Management' %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="app-shell">
+  <header class="site-header">
+    <a class="brand" href="/">NCA School Management</a>
+    <div class="site-header-actions">
+      <% if (user) { %>
+        <span><%= user.firstName %> <%= user.lastName %> · <%= user.role %></span>
+        <a href="/logout">Logout</a>
+      <% } else { %>
+        <a href="/login">Login</a>
+      <% } %>
+    </div>
+  </header>
+  <div class="app-layout">
+    <% if (user) { %>
+    <aside class="sidebar">
+      <nav>
+        <a href="/dashboard" class="<%= currentPath === '/dashboard' ? 'active' : '' %>">Dashboard</a>
+        <a href="/students">Students &amp; Classes</a>
+        <a href="/registration">Registration</a>
+        <% if (user.role === 'ADMIN' || user.isSuperuser) { %>
+          <div class="nav-section">Academic Setup</div>
+          <a href="/academic-years">Academic Years</a>
+          <a href="/terms">Terms</a>
+          <a href="/subjects">Subjects</a>
+          <a href="/class-subjects">Class Subjects</a>
+        <% } %>
+        <div class="nav-section">Academics</div>
+        <a href="/attendance">Attendance</a>
+        <a href="/marks">Marks</a>
+        <a href="/reports">Reports</a>
+        <% if (user.role === 'ADMIN' || user.isSuperuser) { %>
+          <a href="/payments">Payments</a>
+        <% } %>
+      </nav>
+    </aside>
+    <% } %>
+    <main class="main"><%- body %></main>
+  </div>
+</body>
+</html>

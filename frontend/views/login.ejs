@@ -1,0 +1,19 @@
+<section class="login-box">
+  <a class="back-link" href="/">← Back to home</a>
+  <h1>Sign in</h1>
+  <% if (error) { %><p class="errorlist"><%= error %></p><% } %>
+  <form method="post" action="/login" data-enhance="true">
+    <div class="form-group">
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" value="<%= username %>" required autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label for="password">Password</label>
+      <div class="password-field">
+        <input id="password" name="password" type="password" required autocomplete="current-password">
+        <button type="button" class="password-toggle" data-password-toggle="password">Show</button>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block" data-loading-text="Signing in…">Login</button>
+  </form>
+</section>

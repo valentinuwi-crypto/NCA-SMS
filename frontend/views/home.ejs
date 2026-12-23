@@ -1,0 +1,21 @@
+<section class="lp">
+  <div class="lp-hero">
+    <p class="lp-kicker">School management portal</p>
+    <h1><%= schoolProfile?.schoolName || 'NCA School' %></h1>
+    <p class="lp-hero-lead"><%= schoolProfile?.tagline || 'Manage learners, attendance, marks and reports in one secure portal.' %></p>
+    <div class="lp-hero-actions">
+      <a class="btn btn-primary" href="/login">Login to portal</a>
+    </div>
+  </div>
+  <% if (announcements && announcements.length) { %>
+    <section class="card">
+      <h2>Announcements</h2>
+      <% announcements.forEach((announcement) => { %>
+        <article>
+          <h3><%= announcement.title %></h3>
+          <p><%= announcement.message %></p>
+        </article>
+      <% }) %>
+    </section>
+  <% } %>
+</section>

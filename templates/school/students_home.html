@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Students | NCA-School-Management-System{% endblock %}
+{% block content %}
+  <header class="page-header">
+    <p class="eyebrow">School Management</p>
+    <h1>Students</h1>
+    <p>Create classes, register learners, and review registration records.</p>
+  </header>
+  <section class="card-grid">
+    <article class="card">
+      <h2>Classes</h2>
+      <p>Create and manage classes, grade levels, sections, and class teachers.</p>
+      <a class="btn btn-secondary" href="{% url 'class_list' %}">Manage Classes</a>
+    </article>
+    <article class="card">
+      <h2>Learners</h2>
+      <p>View, edit, and assign learners to their classes.</p>
+      <a class="btn btn-secondary" href="{% url 'student_list' %}">Manage Learners</a>
+    </article>
+    <article class="card">
+      <h2>Registration</h2>
+      <p>Register a new learner with parents and full address details.</p>
+      <a class="btn btn-primary" href="{% url 'registration' %}">New Registration</a>
+      <a class="btn btn-secondary" href="{% url 'registration_list' %}">Registration Records</a>
+    </article>
+    <article class="card">
+      <h2>Check Student Marks</h2>
+      <p>Inspect each learner's assessment marks and grades.</p>
+      <a class="btn btn-secondary" href="{% url 'student_marks' %}">Open Marks</a>
+    </article>
+    {% if user.is_superuser or user.role == 'ADMIN' %}
+    <article class="card">
+      <h2>Promotions &amp; Repeats</h2>
+      <p>Record each learner's class for every academic year and review past decisions.</p>
+      <a class="btn btn-secondary" href="{% url 'enrollment_list' %}">Open Placements</a>
+    </article>
+    {% endif %}
+  </section>
+{% endblock %}

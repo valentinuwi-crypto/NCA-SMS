@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}{{ form_title }} | NCA-School-Management-System{% endblock %}
+{% block content %}
+  <header class="page-header">
+    <h1>{{ form_title }}</h1>
+    <p>Fill in the details below. Fields marked/required must be completed.</p>
+  </header>
+
+  <section class="form-card">
+    <form method="post" data-enhance="true" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <ul class="errorlist">{% for err in form.non_field_errors %}<li>{{ err }}</li>{% endfor %}</ul>
+      {% endif %}
+
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="helptext">{{ field.help_text }}</div>{% endif %}
+          {% if field.errors %}<ul class="errorlist">{% for err in field.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+      {% endfor %}
+
+      <p class="form-message" data-form-message aria-live="polite"></p>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" data-loading-text="Saving...">Save</button>
+        <a class="btn btn-secondary" href="{% url list_url_name %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

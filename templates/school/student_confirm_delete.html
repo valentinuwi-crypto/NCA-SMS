@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Delete Learner | NCA-School-Management-System{% endblock %}
+{% block content %}
+  <header class="page-header"><h1>Delete Learner</h1><p>This action cannot be undone.</p></header>
+  <section class="form-card">
+    <p>Are you sure you want to delete <strong>{{ object }}</strong>?</p>
+    <form method="post" data-enhance="true">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-danger" data-loading-text="Deleting...">Yes, delete</button>
+        <a class="btn btn-secondary" href="{% url 'student_list' %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Home | NCA-School-Management-System{% endblock %}
+{% block layout_class %}page-center{% endblock %}
+{% block main_class %}{% endblock %}
+{% block content %}
+  <section class="hero-card">
+    <p class="eyebrow">NCA-School-Management-System</p>
+    <h1>School Management System</h1>
+    <p class="subtitle">Secure access to courses, exams, attendance, marks, payments, and academic reports.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{% url 'login' %}">Login</a>
+    </div>
+  </section>
+{% endblock %}

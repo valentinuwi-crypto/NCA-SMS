@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Promotions & Repeats | NCA-School-Management-System{% endblock %}
+{% block content %}
+  <header class="page-header header-row">
+    <div>
+      <p class="eyebrow">Students</p>
+      <h1>Promotions &amp; Repeats</h1>
+      <p>Year-by-year class placements. Past years stay available for reference.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-secondary" href="{% url 'promotion_decisions' %}">End-of-year decisions</a>
+      <a class="btn btn-primary" href="{% url 'enrollment_create' %}">+ Add Placement</a>
+    </div>
+  </header>
+
+  <section class="form-card">
+    <form method="get" class="filter-form">
+      <label>Academic year
+        <select name="academic_year" class="form-control">
+          <option value="">All years</option>
+          {% for year in year_choices %}
+          <option value="{{ year.pk }}" {% if selected_year == year.pk|stringformat:'s' %}selected{% endif %}>{{ year.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Status
+        <select name="status" class="form-control">
+          <option value="">All statuses</option>
+          {% for value, label in status_choices %}
+          <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit" class="btn btn-secondary">Filter</button>
+    </form>
+  </section>
+
+  {% if enrollments %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Learner</th><th>Class</th><th>Academic Year</th><th>Status</th><th>Enrolled</th><th>Decision Date</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for item in enrollments %}
+        <tr>
+          <td><strong>{{ item.student.full_name }}</strong></td>
+          <td>{{ item.school_class.name }}</td>
+          <td>{{ item.academic_year.name }}</td>
+          <td><span class="status-badge">{{ item.get_status_display }}</span></td>
+          <td>{{ item.enrolled_on }}</td>
+          <td>{{ item.decision_date|default:'-' }}</td>
+          <td>
+            <div class="table-actions">
+              <a class="btn btn-secondary btn-sm" href="{% url 'enrollment_update' item.pk %}">Edit</a>
+              <a class="btn btn-danger btn-sm" href="{% url 'enrollment_delete' item.pk %}">Delete</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No placements recorded</h3>
+      <p>Register a learner with an academic year, or add a placement manually.</p>
+      <a class="btn btn-primary" href="{% url 'enrollment_create' %}">Add the first placement</a>
+    </div>
+  {% endif %}
+{% endblock %}

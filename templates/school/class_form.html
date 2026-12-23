@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}{{ form_title|default:'Class' }} | NCA-School-Management-System{% endblock %}
+{% block content %}
+  <header class="page-header">
+    <h1>{{ form_title|default:'Class' }}</h1>
+    <p>Fields marked * are required.</p>
+  </header>
+  <section class="form-card">
+    <form method="post" data-enhance="true" novalidate>
+      {% csrf_token %}
+      {% include 'school/_form_fields.html' with form=form %}
+      <p class="form-message" data-form-message aria-live="polite"></p>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" data-loading-text="Saving...">Save</button>
+        <a class="btn btn-secondary" href="{% url 'class_list' %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

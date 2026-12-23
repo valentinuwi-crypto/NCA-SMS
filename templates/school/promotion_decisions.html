@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}End-of-Year Decisions | NCA-School-Management-System{% endblock %}
+{% block content %}
+  <header class="page-header header-row">
+    <div>
+      <p class="eyebrow">Students</p>
+      <h1>End-of-Year Decisions</h1>
+      <p>Promote, repeat, transfer or complete learners. Each decision closes the old year and can create the next year's placement.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-secondary" href="{% url 'enrollment_list' %}">All Placements</a>
+    </div>
+  </header>
+
+  <section class="form-card">
+    <form method="post" data-enhance="true">
+      {% csrf_token %}
+      {% include 'school/_form_fields.html' with form=filter_form %}
+      <p class="form-note">Select the next academic year when promoting or repeating. Learners moved to a new class also have their current class updated.</p>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" data-loading-text="Saving...">Apply decisions</button>
+      </div>
+    </form>
+  </section>
+
+  {% if enrollments %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Learner</th><th>Current Class</th><th>Year</th><th>Decision</th><th>Target Class</th><th>Notes</th></tr>
+      </thead>
+      <tbody>
+        {% for item in enrollments %}
+        <tr>
+          <td><strong>{{ item.student.full_name }}</strong></td>
+          <td>{{ item.school_class.name }}</td>
+          <td>{{ item.academic_year.name }}</td>
+          <td>
+            <select name="decision_{{ item.pk }}" class="form-control">
+              {% for value, label in decision_choices %}
+              <option value="{{ value }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </td>
+          <td>
+            <select name="target_class_{{ item.pk }}" class="form-control">
+              <option value="">Use current class</option>
+              {% for school_class in classes %}
+              <option value="{{ school_class.pk }}">{{ school_class.name }}</option>
+              {% endfor %}
+            </select>
+          </td>
+          <td><input type="text" name="notes_{{ item.pk }}" class="form-control" maxlength="255" placeholder="Optional"></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No active placements for this selection</h3>
+      <p>Choose an academic year above, or register learners into that year first.</p>
+    </div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Registration Records | NCA-School-Management-System{% endblock %}
+{% block content %}
+  <header class="page-header header-row">
+    <div>
+      <p class="eyebrow">Registration</p>
+      <h1>Registration Records</h1>
+      <p>Every registered learner with the class they were assigned to.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-primary" href="{% url 'registration' %}">+ New Registration</a>
+      <a class="btn btn-secondary" href="{% url 'class_list' %}">Manage Classes</a>
+    </div>
+  </header>
+
+  {% if students %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Learner</th><th>Class</th><th>Gender</th><th>Date of Birth</th><th>Admission Date</th><th>Father</th><th>Mother</th><th>Address</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for item in students %}
+        <tr>
+          <td><strong>{{ item.full_name }}</strong></td>
+          <td>
+            {% if item.current_class %}
+              <a href="{% url 'class_update' item.current_class.pk %}">{{ item.current_class.name }}</a>
+              <div class="helptext">{{ item.current_academic_year.name|default:'No year recorded' }}</div>
+            {% else %}<span class="status-badge unassigned">Unassigned</span>{% endif %}
+          </td>
+          <td>{{ item.get_gender_display }}</td>
+          <td>{{ item.date_of_birth }}</td>
+          <td>{{ item.admission_date|default:'-' }}</td>
+          <td>{{ item.father.full_name|default:'-' }}</td>
+          <td>{{ item.mother.full_name|default:'-' }}</td>
+          <td>{{ item.address }}</td>
+          <td>
+            <div class="table-actions">
+              <a class="btn btn-secondary btn-sm" href="{% url 'student_update' item.pk %}">Edit</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No registrations yet</h3>
+      <p>Register the first learner and assign them to a class.</p>
+      <a class="btn btn-primary" href="{% url 'registration' %}">Register a learner</a>
+    </div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Marks Register | NCA-School-Management-System{% endblock %}
+{% block content %}
+  <header class="page-header">
+    <p class="eyebrow">Marks</p>
+    <h1>Bulk Marks Entry</h1>
+    <p>Select a class, subject, term, and assessment, then enter scores for every learner at once.</p>
+  </header>
+
+  <section class="form-card">
+    <form method="get" data-enhance="false">
+      {% if filter_form.non_field_errors %}<ul class="errorlist">{% for error in filter_form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+      <div class="filter-grid">
+        {% include 'school/_field.html' with field=filter_form.school_class %}
+        {% include 'school/_field.html' with field=filter_form.subject %}
+        {% include 'school/_field.html' with field=filter_form.term %}
+        {% include 'school/_field.html' with field=filter_form.assessment_name %}
+        {% include 'school/_field.html' with field=filter_form.max_score %}
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Load Learners</button>
+        <a class="btn btn-secondary" href="{% url 'student_marks' %}">Check Student Marks</a>
+        <a class="btn btn-secondary" href="{% url 'mark_list' %}">Marks List</a>
+      </div>
+    </form>
+  </section>
+
+  {% if school_class and students %}
+    <header class="page-header">
+      <h2>{{ school_class.name }} - {{ subject.name }} - {{ assessment_name }}</h2>
+      <p>{{ term.name }} &middot; Maximum score: {{ max_score }} &middot; Leave a score blank to skip that learner.</p>
+    </header>
+    <section class="table-wrap">
+      <form method="post" data-enhance="true" novalidate>
+        {% csrf_token %}
+        {{ register_form.school_class }}
+        {{ register_form.subject }}
+        {{ register_form.term }}
+        {{ register_form.assessment_name }}
+        {{ register_form.max_score }}
+        {% if register_form.non_field_errors %}<ul class="errorlist">{% for error in register_form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+        <table>
+          <thead><tr><th>Learner</th><th>Score (out of {{ max_score }})</th><th>Remarks</th></tr></thead>
+          <tbody>
+            {% for row in register_form.rows %}
+            <tr>
+              <td><strong>{{ row.student.full_name }}</strong></td>
+              <td>
+                {{ row.score }}
+                {% if row.score.errors %}<ul class="errorlist">{% for error in row.score.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+              </td>
+              <td>{{ row.remarks }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <p class="form-message" data-form-message aria-live="polite"></p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" data-loading-text="Saving...">Save Marks</button>
+        </div>
+      </form>
+    </section>
+  {% elif school_class %}
+    <div class="empty-state">
+      <h3>No learners in this class</h3>
+      <p>Register learners into {{ school_class.name }} before entering marks.</p>
+      <a class="btn btn-primary" href="{% url 'registration' %}">Register a Learner</a>
+    </div>
+  {% endif %}
+{% endblock %}

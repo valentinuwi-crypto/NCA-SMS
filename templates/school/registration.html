@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}New Registration | NCA-School-Management-System{% endblock %}
+{% block content %}
+  <header class="page-header header-row">
+    <div>
+      <p class="eyebrow">Registration</p>
+      <h1>New Learner Registration</h1>
+      <p>Register a learner, assign a class, and record parent/guardian and address details.</p>
+    </div>
+    <div class="actions"><a class="btn btn-secondary" href="{% url 'registration_list' %}">Registration Records</a></div>
+  </header>
+  <section class="form-card">
+    <form method="post" data-enhance="true" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<ul class="errorlist">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+
+      <h2 class="section-heading">Learner details</h2>
+      {% include 'school/_field.html' with field=form.first_name %}
+      {% include 'school/_field.html' with field=form.last_name %}
+      {% include 'school/_field.html' with field=form.gender %}
+      {% include 'school/_field.html' with field=form.date_of_birth %}
+
+      <h2 class="section-heading">Class and admission</h2>
+      {% include 'school/_field.html' with field=form.school_class %}
+      <p class="helptext">Choose the class the learner will join. <a href="{% url 'class_list' %}">Manage classes</a> if the right class is missing.</p>
+      {% include 'school/_field.html' with field=form.academic_year %}
+      <p class="helptext">The year this class placement belongs to. Change it each year when promoting or repeating.</p>
+      {% include 'school/_field.html' with field=form.admission_date %}
+
+      <h2 class="section-heading">Address</h2>
+      {% include 'school/_field.html' with field=form.province %}
+      {% include 'school/_field.html' with field=form.district %}
+      {% include 'school/_field.html' with field=form.sector %}
+      {% include 'school/_field.html' with field=form.cell %}
+      {% include 'school/_field.html' with field=form.village %}
+
+      <h2 class="section-heading">Father details</h2>
+      {% include 'school/_field.html' with field=form.father_name %}
+      {% include 'school/_field.html' with field=form.father_phone %}
+      {% include 'school/_field.html' with field=form.father_id_number %}
+
+      <h2 class="section-heading">Mother details</h2>
+      {% include 'school/_field.html' with field=form.mother_name %}
+      {% include 'school/_field.html' with field=form.mother_phone %}
+      {% include 'school/_field.html' with field=form.mother_id_number %}
+
+      <p class="helptext">If a parent with the same ID number already exists, their phone and name will be updated.</p>
+      <p class="form-message" data-form-message aria-live="polite"></p>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" data-loading-text="Registering...">Register Learner</button>
+        <a class="btn btn-secondary" href="{% url 'student_list' %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

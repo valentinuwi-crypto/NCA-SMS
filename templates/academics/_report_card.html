@@ -1,0 +1,68 @@
+<article class="report-card">
+  <header class="report-card-header">
+    <p class="eyebrow">NCA-School-Management-System</p>
+    <h1>Term Report Card</h1>
+    <p><strong>{{ school_class.name }}</strong> &middot; {{ term.name }} &middot; {{ term.academic_year.name }}</p>
+    <p class="report-period">{{ term.start_date|default:'-' }} to {{ term.end_date|default:'-' }}</p>
+  </header>
+
+  <section class="report-student">
+    <dl>
+      <div><dt>Learner</dt><dd>{{ card.student.full_name }}</dd></div>
+      <div><dt>Gender</dt><dd>{{ card.student.get_gender_display }}</dd></div>
+      <div><dt>Date of birth</dt><dd>{{ card.student.date_of_birth|default:'-' }}</dd></div>
+      <div><dt>Admission date</dt><dd>{{ card.student.admission_date|default:'-' }}</dd></div>
+      <div><dt>Father</dt><dd>{{ card.student.father.full_name|default:'-' }}</dd></div>
+      <div><dt>Mother</dt><dd>{{ card.student.mother.full_name|default:'-' }}</dd></div>
+      <div><dt>Position in class</dt><dd>{{ card.position|default:'-' }}{% if class_ranking %} / {{ class_ranking|length }}{% endif %}</dd></div>
+      <div><dt>Overall average</dt><dd>{% if card.overall_average is not None %}{{ card.overall_average|floatformat:2 }}% ({{ card.overall_grade }}){% else %}-{% endif %}</dd></div>
+    </dl>
+  </section>
+
+  <section class="report-section">
+    <h2>Academic performance</h2>
+    {% if card.subject_rows %}
+    <table class="report-table">
+      <thead><tr><th>Subject</th><th>Assessments</th><th>Average</th><th>Grade</th></tr></thead>
+      <tbody>
+        {% for row in card.subject_rows %}
+        <tr>
+          <td><strong>{{ row.subject.name }}</strong></td>
+          <td>
+            {% for mark in row.marks %}
+              <div>{{ mark.assessment_name }}: {{ mark.score|floatformat:0 }}/{{ mark.max_score|floatformat:0 }} ({{ mark.percentage|floatformat:2 }}%)</div>
+            {% endfor %}
+          </td>
+          <td>{{ row.average|floatformat:2 }}%</td>
+          <td>{{ row.grade }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="report-empty">No marks recorded for this learner in this term.</p>
+    {% endif %}
+  </section>
+
+  <section class="report-section">
+    <h2>Attendance summary</h2>
+    <table class="report-table">
+      <thead><tr><th>Present</th><th>Absent</th><th>Late</th><th>Excused</th><th>Total</th><th>Present rate</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>{{ card.attendance_summary.PRESENT|default:0 }}</td>
+          <td>{{ card.attendance_summary.ABSENT|default:0 }}</td>
+          <td>{{ card.attendance_summary.LATE|default:0 }}</td>
+          <td>{{ card.attendance_summary.EXCUSED|default:0 }}</td>
+          <td>{{ card.attendance_summary.total|default:0 }}</td>
+          <td>{{ card.attendance_summary.present_rate|default:0|floatformat:2 }}%</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer class="report-footer">
+    <div><span>Class teacher</span><span class="signature-line"></span></div>
+    <div><span>School director</span><span class="signature-line"></span></div>
+  </footer>
+</article>

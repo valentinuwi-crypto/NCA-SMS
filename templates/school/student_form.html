@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}{{ form_title|default:'Learner' }} | NCA-School-Management-System{% endblock %}
+{% block content %}
+  <header class="page-header"><h1>{{ form_title|default:'Learner' }}</h1><p>Fields marked * are required.</p></header>
+  <section class="form-card">
+    <form method="post" data-enhance="true" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<ul class="errorlist">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+
+      <h2 class="section-heading">Learner details</h2>
+      {% include 'school/_field.html' with field=form.first_name %}
+      {% include 'school/_field.html' with field=form.last_name %}
+      {% include 'school/_field.html' with field=form.gender %}
+      {% include 'school/_field.html' with field=form.date_of_birth %}
+
+      <h2 class="section-heading">Class and admission</h2>
+      {% include 'school/_field.html' with field=form.school_class %}
+      {% include 'school/_field.html' with field=form.academic_year %}
+      {% include 'school/_field.html' with field=form.admission_date %}
+
+      <h2 class="section-heading">Address</h2>
+      {% include 'school/_field.html' with field=form.province %}
+      {% include 'school/_field.html' with field=form.district %}
+      {% include 'school/_field.html' with field=form.sector %}
+      {% include 'school/_field.html' with field=form.cell %}
+      {% include 'school/_field.html' with field=form.village %}
+
+      <h2 class="section-heading">Father</h2>
+      {% include 'school/_field.html' with field=form.father_name %}
+      {% include 'school/_field.html' with field=form.father_phone %}
+      {% include 'school/_field.html' with field=form.father_id_number %}
+
+      <h2 class="section-heading">Mother</h2>
+      {% include 'school/_field.html' with field=form.mother_name %}
+      {% include 'school/_field.html' with field=form.mother_phone %}
+      {% include 'school/_field.html' with field=form.mother_id_number %}
+
+      <p class="form-message" data-form-message aria-live="polite"></p>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" data-loading-text="Saving...">Save Learner</button>
+        <a class="btn btn-secondary" href="{% url 'student_list' %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

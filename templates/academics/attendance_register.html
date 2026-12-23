@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Attendance Register | NCA-School-Management-System{% endblock %}
+{% block content %}
+  <header class="page-header">
+    <p class="eyebrow">Attendance</p>
+    <h1>Class Attendance Register</h1>
+    <p>Select a class and date, then mark every learner at once.</p>
+  </header>
+
+  <section class="form-card">
+    <form method="get" data-enhance="false">
+      {% if filter_form.non_field_errors %}<ul class="errorlist">{% for error in filter_form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+      <div class="filter-grid">
+        {% include 'school/_field.html' with field=filter_form.school_class %}
+        {% include 'school/_field.html' with field=filter_form.date %}
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Load Learners</button>
+        <a class="btn btn-secondary" href="{% url 'attendance_list' %}">Attendance List</a>
+      </div>
+    </form>
+  </section>
+
+  {% if school_class and students %}
+    <header class="page-header">
+      <h2>{{ school_class.name }} - {{ selected_date }}</h2>
+      <p>Existing records will be updated. Learners without a record will be added.</p>
+    </header>
+    <section class="table-wrap">
+      <form method="post" data-enhance="true" novalidate>
+        {% csrf_token %}
+        {{ register_form.school_class }}
+        {{ register_form.date }}
+        {% if register_form.non_field_errors %}<ul class="errorlist">{% for error in register_form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+        <table>
+          <thead><tr><th>Learner</th><th>Status</th><th>Remarks</th></tr></thead>
+          <tbody>
+            {% for row in register_form.rows %}
+            <tr>
+              <td><strong>{{ row.student.full_name }}</strong></td>
+              <td>
+                {{ row.status }}
+                {% if row.status.errors %}<ul class="errorlist">{% for error in row.status.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+              </td>
+              <td>{{ row.remarks }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <p class="form-message" data-form-message aria-live="polite"></p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" data-loading-text="Saving...">Save Attendance</button>
+        </div>
+      </form>
+    </section>
+  {% elif school_class %}
+    <div class="empty-state">
+      <h3>No learners in this class</h3>
+      <p>Register learners into {{ school_class.name }} before marking attendance.</p>
+      <a class="btn btn-primary" href="{% url 'registration' %}">Register a Learner</a>
+    </div>
+  {% endif %}
+{% endblock %}

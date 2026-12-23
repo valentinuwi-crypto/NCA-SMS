@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Classes | NCA-School-Management-System{% endblock %}
+{% block content %}
+  <header class="page-header header-row">
+    <div>
+      <p class="eyebrow">Students</p>
+      <h1>Classes</h1>
+      <p>Classes are permanent. Academic years, promotions and repeats are recorded on each learner's placement.</p>
+    </div>
+    <div class="actions">
+      {% if user.is_superuser or user.role == 'ADMIN' %}
+      <a class="btn btn-secondary" href="{% url 'promotion_decisions' %}">Promotions &amp; Repeats</a>
+      {% endif %}
+      <a class="btn btn-primary" href="{% url 'class_create' %}">+ Add Class</a>
+    </div>
+  </header>
+
+  {% if classes %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Class</th><th>Grade</th><th>Section</th><th>Class Teacher</th><th>Capacity</th><th>Learners</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for item in classes %}
+        <tr>
+          <td><strong>{{ item.name }}</strong></td>
+          <td>{{ item.grade_level|default:'-' }}</td>
+          <td>{{ item.section|default:'-' }}</td>
+          <td>{% if item.class_teacher %}{{ item.class_teacher.get_full_name|default:item.class_teacher.username }}{% else %}-{% endif %}</td>
+          <td>{{ item.capacity }}</td>
+          <td>{{ item.students.count }}</td>
+          <td>
+            <div class="table-actions">
+              <a class="btn btn-secondary btn-sm" href="{% url 'class_update' item.pk %}">Edit</a>
+              <a class="btn btn-danger btn-sm" href="{% url 'class_delete' item.pk %}">Delete</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No classes yet</h3>
+      <p>Create your first class before registering learners, or register learners and assign classes later.</p>
+      <a class="btn btn-primary" href="{% url 'class_create' %}">Create the first class</a>
+    </div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,263 @@
+<header class="dashboard-hero">
+  <div class="hero-copy">
+    <p class="eyebrow">School overview</p>
+    <h1>Welcome back, {{ user.get_full_name|default:user.username }}</h1>
+    <p>One place to see the health of every module in NCA-School-Management-System.</p>
+    <div class="hero-meta">
+      <span class="hero-chip">Academic year <strong>{{ current_year.name|default:'Not set' }}</strong></span>
+      <span class="hero-chip">Active term <strong>{{ active_term|default:'Not set' }}</strong></span>
+      <span class="hero-chip">As of <strong>{{ today|date:"M d, Y" }}</strong></span>
+    </div>
+  </div>
+  <div class="hero-actions">
+    {% if is_admin %}
+      <a class="btn btn-light" href="{% url 'registration' %}">+ Register learner</a>
+      <a class="btn btn-ghost" href="{% url 'marks_register' %}">Enter marks</a>
+      <a class="btn btn-ghost" href="{% url 'academic_year_list' %}">Academic setup</a>
+    {% else %}
+      <a class="btn btn-light" href="{% url 'attendance_register' %}">Attendance register</a>
+      <a class="btn btn-ghost" href="{% url 'marks_register' %}">Enter marks</a>
+      <a class="btn btn-ghost" href="{% url 'report_card' %}">Report cards</a>
+    {% endif %}
+  </div>
+</header>
+
+<section class="dashboard-section" aria-labelledby="kpi-heading">
+  <div class="section-head-row">
+    <div>
+      <p class="eyebrow">At a glance</p>
+      <h2 id="kpi-heading">Key indicators</h2>
+    </div>
+    <p class="section-hint">Updated from live school records</p>
+  </div>
+  <div class="kpi-grid">
+    <article class="kpi-card" style="--accent:#2563eb;">
+      <div class="kpi-icon">S</div>
+      <div>
+        <p class="kpi-label">Learners</p>
+        <p class="kpi-value">{{ stats.students }}</p>
+        <p class="kpi-note">{{ stats.active_enrollments }} active placement{{ stats.active_enrollments|pluralize }}</p>
+      </div>
+    </article>
+    <article class="kpi-card" style="--accent:#7c3aed;">
+      <div class="kpi-icon">C</div>
+      <div>
+        <p class="kpi-label">Classes</p>
+        <p class="kpi-value">{{ stats.classes }}</p>
+        <p class="kpi-note">{{ stats.class_teachers }} with class teacher{{ stats.class_teachers|pluralize }}</p>
+      </div>
+    </article>
+    <article class="kpi-card" style="--accent:#0891b2;">
+      <div class="kpi-icon">M</div>
+      <div>
+        <p class="kpi-label">Assessment marks</p>
+        <p class="kpi-value">{{ stats.marks }}</p>
+        <p class="kpi-note">
+          {% if stats.average_score %}Average {{ stats.average_score }}%{% else %}No scores recorded yet{% endif %}
+        </p>
+      </div>
+    </article>
+    <article class="kpi-card" style="--accent:#059669;">
+      <div class="kpi-icon">A</div>
+      <div>
+        <p class="kpi-label">Attendance records</p>
+        <p class="kpi-value">{{ stats.attendance }}</p>
+        <p class="kpi-note">
+          {% if stats.attendance_rate %}{{ stats.attendance_rate }}% present{% else %}No attendance recorded yet{% endif %}
+        </p>
+      </div>
+    </article>
+    <article class="kpi-card" style="--accent:#d97706;">
+      <div class="kpi-icon">R</div>
+      <div>
+        <p class="kpi-label">Reports &amp; resources</p>
+        <p class="kpi-value">{{ stats.reports }}</p>
+        <p class="kpi-note">{{ stats.notes }} note{{ stats.notes|pluralize }} &middot; {{ stats.exams }} exam{{ stats.exams|pluralize }}</p>
+      </div>
+    </article>
+    {% if is_admin %}
+    <article class="kpi-card" style="--accent:#dc2626;">
+      <div class="kpi-icon">P</div>
+      <div>
+        <p class="kpi-label">Payments</p>
+        <p class="kpi-value">{{ stats.payments }}</p>
+        <p class="kpi-note">Total {{ stats.payment_total }} · Paid {{ stats.paid_total }}</p>
+      </div>
+    </article>
+    {% else %}
+    <article class="kpi-card" style="--accent:#dc2626;">
+      <div class="kpi-icon">T</div>
+      <div>
+        <p class="kpi-label">Teaching subjects</p>
+        <p class="kpi-value">{{ stats.subjects }}</p>
+        <p class="kpi-note">{{ stats.class_subjects }} class assignment{{ stats.class_subjects|pluralize }}</p>
+      </div>
+    </article>
+    {% endif %}
+  </div>
+</section>
+
+<section class="dashboard-section" aria-labelledby="charts-heading">
+  <div class="section-head-row">
+    <div>
+      <p class="eyebrow">Analytics</p>
+      <h2 id="charts-heading">Module activity</h2>
+    </div>
+    <p class="section-hint">Charts are built from saved records</p>
+  </div>
+  <div class="panel-grid">
+    <article class="panel">
+      <h3>Records by module</h3>
+      <p class="panel-subtitle">Where the system has the most activity.</p>
+      <div class="bar-list">
+        {% for item in module_chart %}
+          <div class="bar-row">
+            <span class="bar-label">{{ item.label }}</span>
+            <span class="bar-track"><span class="bar-fill" style="width: {{ item.percent }}%; background: {{ item.color }};"></span></span>
+            <span class="bar-value">{{ item.value }}</span>
+          </div>
+        {% empty %}
+          <p class="panel-empty">No records yet. Register a learner to get started.</p>
+        {% endfor %}
+      </div>
+    </article>
+
+    <article class="panel">
+      <h3>Learners per class</h3>
+      <p class="panel-subtitle">Largest classes in the current register.</p>
+      <div class="bar-list">
+        {% for item in class_chart %}
+          <div class="bar-row">
+            <span class="bar-label">{{ item.label }}</span>
+            <span class="bar-track"><span class="bar-fill" style="width: {{ item.percent }}%; background: {{ item.color }};"></span></span>
+            <span class="bar-value">{{ item.value }}</span>
+          </div>
+        {% empty %}
+          <p class="panel-empty">No learners have been assigned to a class yet.</p>
+        {% endfor %}
+      </div>
+    </article>
+
+    <article class="panel">
+      <h3>Gender distribution</h3>
+      <p class="panel-subtitle">Balance of registered learners.</p>
+      {% if gender_chart %}
+      <div class="donut-layout">
+        <div class="donut" style="background: {{ gender_donut }};" role="img" aria-label="Gender distribution chart">
+          <div class="donut-center"><span class="donut-value">{{ stats.students }}</span><span class="donut-caption">Learners</span></div>
+        </div>
+        <ul class="legend">
+          {% for item in gender_chart %}
+          <li><span><i class="swatch" style="background: {{ item.color }};"></i>{{ item.label }}</span><strong>{{ item.value }} · {{ item.percent }}%</strong></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% else %}<p class="panel-empty">No learner data yet.</p>{% endif %}
+    </article>
+
+    <article class="panel">
+      <h3>Enrollment decisions</h3>
+      <p class="panel-subtitle">Placement status for {{ current_year.name|default:'the selected year' }}.</p>
+      {% if enrollment_chart %}
+      <div class="donut-layout">
+        <div class="donut" style="background: {{ enrollment_donut }};" role="img" aria-label="Enrollment status chart">
+          <div class="donut-center"><span class="donut-value">{{ enrollment_total }}</span><span class="donut-caption">Placements</span></div>
+        </div>
+        <ul class="legend">
+          {% for item in enrollment_chart %}
+          <li><span><i class="swatch" style="background: {{ item.color }};"></i>{{ item.label }}</span><strong>{{ item.value }} · {{ item.percent }}%</strong></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% else %}<p class="panel-empty">No placements recorded for this year yet.</p>{% endif %}
+    </article>
+
+    <article class="panel">
+      <h3>Attendance breakdown</h3>
+      <p class="panel-subtitle">Present, absent, late and excused records.</p>
+      <div class="bar-list">
+        {% for item in attendance_chart %}
+          <div class="bar-row">
+            <span class="bar-label">{{ item.label }}</span>
+            <span class="bar-track"><span class="bar-fill" style="width: {{ item.percent }}%; background: {{ item.color }};"></span></span>
+            <span class="bar-value">{{ item.value }}</span>
+          </div>
+        {% empty %}
+          <p class="panel-empty">No attendance records yet.</p>
+        {% endfor %}
+      </div>
+    </article>
+
+    <article class="panel">
+      <h3>Grade distribution</h3>
+      <p class="panel-subtitle">Letter grades calculated from assessment scores.</p>
+      <div class="bar-list">
+        {% for item in grade_chart %}
+          <div class="bar-row">
+            <span class="bar-label">{{ item.label }}</span>
+            <span class="bar-track"><span class="bar-fill" style="width: {{ item.percent }}%; background: {{ item.color }};"></span></span>
+            <span class="bar-value">{{ item.value }}</span>
+          </div>
+        {% empty %}
+          <p class="panel-empty">Enter marks to see grade trends.</p>
+        {% endfor %}
+      </div>
+    </article>
+
+    {% if is_admin %}
+    <article class="panel">
+      <h3>Payment status</h3>
+      <p class="panel-subtitle">Fee records by payment status.</p>
+      {% if payment_chart %}
+      <div class="donut-layout">
+        <div class="donut" style="background: {{ payment_donut }};" role="img" aria-label="Payment status chart">
+          <div class="donut-center"><span class="donut-value">{{ payment_total_count }}</span><span class="donut-caption">Records</span></div>
+        </div>
+        <ul class="legend">
+          {% for item in payment_chart %}
+          <li><span><i class="swatch" style="background: {{ item.color }};"></i>{{ item.label }}</span><strong>{{ item.value }} · {{ item.percent }}%</strong></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% else %}<p class="panel-empty">No payment records yet.</p>{% endif %}
+    </article>
+    {% endif %}
+  </div>
+</section>
+
+<section class="dashboard-section" aria-labelledby="progress-heading">
+  <div class="panel-grid panel-grid-wide">
+    <article class="panel">
+      <h3 id="progress-heading">Setup progress</h3>
+      <p class="panel-subtitle">Tick off the remaining steps before daily use.</p>
+      <ul class="checklist">
+        {% for item in checklist %}
+        <li>
+          <span class="check-dot {% if item.done %}check-done{% else %}check-todo{% endif %}">
+            {% if item.done %}&check;{% else %}!{% endif %}
+          </span>
+          <a href="{% url item.url_name %}">{{ item.label }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </article>
+
+    <article class="panel">
+      <h3>Recent activity</h3>
+      <p class="panel-subtitle">The latest saved records across modules.</p>
+      <ul class="activity-list">
+        {% for entry in activity %}
+        <li>
+          <div>
+            <strong>{{ entry.title }}</strong>
+            <small>{{ entry.label }}</small>
+          </div>
+          <time datetime="{{ entry.when|date:'Y-m-d' }}">{{ entry.when|date:"M d, Y" }}</time>
+        </li>
+        {% empty %}
+          <li class="activity-empty">No activity recorded yet.</li>
+        {% endfor %}
+      </ul>
+    </article>
+  </div>
+</section>

@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}{{ feature_name }} | NCA-School-Management-System{% endblock %}
+{% block content %}
+  <header class="page-header header-row">
+    <div>
+      <p class="eyebrow">Management</p>
+      <h1>{{ feature_name }}</h1>
+      <p>View and manage {{ feature_name|lower }} records.</p>
+    </div>
+    <div class="actions">
+      {% if feature_name == 'Attendance' %}<a class="btn btn-secondary" href="{% url 'attendance_register' %}">Open Register</a>{% endif %}
+      {% if feature_name == 'Marks' %}<a class="btn btn-secondary" href="{% url 'marks_register' %}">Enter Marks</a><a class="btn btn-secondary" href="{% url 'student_marks' %}">Check Student Marks</a><a class="btn btn-secondary" href="{% url 'gradebook' %}">Gradebook</a>{% endif %}
+      {% if feature_name == 'Reports' %}<a class="btn btn-secondary" href="{% url 'report_card' %}">Report Cards</a>{% endif %}
+      {% if can_manage %}<a class="btn btn-primary" href="{% url create_url_name %}">+ Add {{ singular_name }}</a>{% endif %}
+    </div>
+  </header>
+
+  {% if items %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          {% if feature_name == 'Academic Years' %}
+            <th>Name</th><th>Start Date</th><th>End Date</th><th>Active</th>
+          {% elif feature_name == 'Terms' %}
+            <th>Term</th><th>Academic Year</th><th>Start Date</th><th>End Date</th><th>Order</th><th>Active</th>
+          {% elif feature_name == 'Subjects' %}
+            <th>Subject</th><th>Code</th><th>Active</th>
+          {% elif feature_name == 'Class Subjects' %}
+            <th>Class</th><th>Subject</th><th>Teacher</th><th>Term</th>
+          {% elif feature_name == 'Notes' %}
+            <th>Title</th><th>Subject</th><th>Description</th><th>Resource</th><th>Created</th>
+          {% elif feature_name == 'Exams' %}
+            <th>Title</th><th>Subject</th><th>Class</th><th>Term</th><th>Date</th><th>Duration</th><th>Status</th>
+          {% elif feature_name == 'Attendance' %}
+            <th>Learner</th><th>Class</th><th>Date</th><th>Term</th><th>Status</th><th>Remarks</th>
+          {% elif feature_name == 'Marks' %}
+            <th>Learner</th><th>Subject</th><th>Class</th><th>Term</th><th>Assessment</th><th>Score</th><th>Grade</th>
+          {% elif feature_name == 'Payments' %}
+            <th>Learner</th><th>Amount</th><th>Term</th><th>Date</th><th>Method</th><th>Status</th><th>Reference</th>
+          {% elif feature_name == 'Reports' %}
+            <th>Title</th><th>Type</th><th>Learner</th><th>Class</th><th>Term</th><th>Period</th><th>Summary</th>
+          {% else %}
+            <th>Record</th><th>Created</th>
+          {% endif %}
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          {% if feature_name == 'Academic Years' %}
+            <td><strong>{{ item.name }}</strong></td>
+            <td>{{ item.start_date|default:'-' }}</td>
+            <td>{{ item.end_date|default:'-' }}</td>
+            <td>{% if item.is_active %}<span class="status-badge">Active</span>{% else %}-{% endif %}</td>
+          {% elif feature_name == 'Terms' %}
+            <td><strong>{{ item.name }}</strong></td>
+            <td>{{ item.academic_year.name }}</td>
+            <td>{{ item.start_date|default:'-' }}</td>
+            <td>{{ item.end_date|default:'-' }}</td>
+            <td>{{ item.order }}</td>
+            <td>{% if item.is_active %}<span class="status-badge">Active</span>{% else %}-{% endif %}</td>
+          {% elif feature_name == 'Subjects' %}
+            <td><strong>{{ item.name }}</strong></td>
+            <td>{{ item.code|default:'-' }}</td>
+            <td>{% if item.is_active %}<span class="status-badge">Active</span>{% else %}-{% endif %}</td>
+          {% elif feature_name == 'Class Subjects' %}
+            <td><strong>{{ item.school_class.name }}</strong></td>
+            <td>{{ item.subject.name }}</td>
+            <td>{{ item.teacher.get_full_name|default:item.teacher.username|default:'-' }}</td>
+            <td>{{ item.term.name|default:'-' }}</td>
+          {% elif feature_name == 'Notes' %}
+            <td>{{ item.title }}</td>
+            <td>{{ item.subject.name|default:'General' }}</td>
+            <td>{{ item.description|default:'-'|truncatechars:60 }}</td>
+            <td>{% if item.resource_url %}<a href="{{ item.resource_url }}" target="_blank" rel="noopener">Open</a>{% else %}-{% endif %}</td>
+            <td>{{ item.created_at|date:"Y-m-d" }}</td>
+          {% elif feature_name == 'Exams' %}
+            <td>{{ item.title }}</td>
+            <td>{{ item.subject.name|default:'-' }}</td>
+            <td>{{ item.school_class.name|default:'-' }}</td>
+            <td>{{ item.term.name|default:'-' }}</td>
+            <td>{{ item.exam_date|default:'-' }}</td>
+            <td>{{ item.duration_minutes }} min</td>
+            <td>{{ item.get_status_display }}</td>
+          {% elif feature_name == 'Attendance' %}
+            <td><strong>{{ item.student.full_name }}</strong></td>
+            <td>{{ item.school_class.name }}</td>
+            <td>{{ item.date }}</td>
+            <td>{{ item.term.name|default:'-' }}</td>
+            <td>{{ item.get_status_display }}</td>
+            <td>{{ item.remarks|default:'-' }}</td>
+          {% elif feature_name == 'Marks' %}
+            <td><strong>{{ item.student.full_name }}</strong></td>
+            <td>{{ item.subject.name }}</td>
+            <td>{{ item.school_class.name|default:'-' }}</td>
+            <td>{{ item.term.name|default:'-' }}</td>
+            <td>{{ item.assessment_name }}</td>
+            <td>{{ item.score }} / {{ item.max_score }}</td>
+            <td>{{ item.grade|default:'-' }}</td>
+          {% elif feature_name == 'Payments' %}
+            <td><strong>{{ item.student.full_name }}</strong></td>
+            <td>{{ item.amount }}</td>
+            <td>{{ item.term.name|default:'-' }}</td>
+            <td>{{ item.payment_date|default:'-' }}</td>
+            <td>{{ item.method|default:'-' }}</td>
+            <td>{{ item.get_status_display }}</td>
+            <td>{{ item.reference|default:'-' }}</td>
+          {% elif feature_name == 'Reports' %}
+            <td>{{ item.title }}</td>
+            <td>{{ item.get_report_type_display }}</td>
+            <td>{{ item.student.full_name|default:'-' }}</td>
+            <td>{{ item.school_class.name|default:'-' }}</td>
+            <td>{{ item.term.name|default:'-' }}</td>
+            <td>{{ item.period_start|default:'-' }} - {{ item.period_end|default:'-' }}</td>
+            <td>{{ item.summary|truncatechars:80 }}</td>
+          {% else %}
+            <td>{{ item }}</td>
+            <td>{{ item.created_at|date:"Y-m-d" }}</td>
+          {% endif %}
+          <td>
+            <div class="table-actions">
+              <a class="btn btn-secondary btn-sm" href="{% url update_url_base item.pk %}">Edit</a>
+              <a class="btn btn-danger btn-sm" href="{% url delete_url_base item.pk %}">Delete</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No records yet</h3>
+      <p>{{ empty_message }}</p>
+      {% if can_manage %}<a class="btn btn-primary" href="{% url create_url_name %}">Create the first record</a>{% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+<header class="site-header no-print">
+  <div class="site-header-main">
+    <a class="site-brand" href="{% url 'home' %}">
+      <span class="site-brand-mark">NCA</span>
+      <span class="site-brand-text">
+        <strong>{{ school_profile.school_name|default:'NCA School' }}</strong>
+        <small>{{ school_profile.tagline|default:'School Management System' }}</small>
+      </span>
+    </a>
+    {% if school_profile.phone or school_profile.email or school_profile.address %}
+    <div class="site-contact">
+      {% if school_profile.phone %}<a href="tel:{{ school_profile.phone|urlencode }}">&#9742; {{ school_profile.phone }}</a>{% endif %}
+      {% if school_profile.email %}<a href="mailto:{{ school_profile.email }}">&#9993; {{ school_profile.email }}</a>{% endif %}
+      {% if school_profile.address %}<span>&#9783; {{ school_profile.address }}</span>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if school_announcements %}
+  <div class="site-announcements" role="region" aria-label="School announcements">
+    <span class="announcement-label">Announcements</span>
+    <div class="announcement-list">
+      {% for notice in school_announcements %}
+      <div class="announcement-item">
+        <strong>{{ notice.title }}</strong>{% if notice.message %} &mdash; {{ notice.message }}{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</header>

@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Report Cards | NCA-School-Management-System{% endblock %}
+{% block content %}
+  <div class="no-print">
+    <header class="page-header">
+      <p class="eyebrow">Academics</p>
+      <h1>Report Cards</h1>
+      <p>Choose a class and term, then open one card or generate cards for every learner.</p>
+    </header>
+    <section class="form-card">
+      <form method="get" data-enhance="false">
+        {% if filter_form.non_field_errors %}<ul class="errorlist">{% for error in filter_form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+        <div class="filter-grid">
+          {% include 'school/_field.html' with field=filter_form.school_class %}
+          {% include 'school/_field.html' with field=filter_form.term %}
+          {% include 'school/_field.html' with field=filter_form.student %}
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Show Card</button>
+          {% if school_class and term and not student %}
+            <a class="btn btn-success" href="{% url 'report_card' %}?school_class={{ school_class.pk }}&amp;term={{ term.pk }}&amp;all=1">Generate All Cards</a>
+          {% endif %}
+          {% if generate_all and school_class and term %}
+            <a class="btn btn-secondary" href="{% url 'report_card' %}?school_class={{ school_class.pk }}&amp;term={{ term.pk }}">Back to Roster</a>
+          {% endif %}
+          <button type="button" class="btn btn-secondary" onclick="window.print()">Print</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  {% if generate_all and cards %}
+    <div class="report-batch">
+      {% for card in cards %}
+        {% include 'academics/_report_card.html' with card=card %}
+      {% endfor %}
+    </div>
+  {% elif selected_card %}
+    {% include 'academics/_report_card.html' with card=selected_card %}
+  {% elif school_class and term and not student %}
+    <header class="page-header">
+      <h2>{{ school_class.name }} - {{ term.name }}</h2>
+      <p>Select a learner above to open a card, or generate cards for the whole class.</p>
+    </header>
+    {% if students %}
+    <section class="table-wrap">
+      <table>
+        <thead><tr><th>Learner</th><th>Position</th><th>Average</th><th>Grade</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for learner in students %}
+          <tr>
+            <td><strong>{{ learner.full_name }}</strong></td>
+            <td>{% for row in class_ranking %}{% if row.student.pk == learner.pk %}{{ row.position }}{% endif %}{% endfor %}</td>
+            <td>{% for row in class_ranking %}{% if row.student.pk == learner.pk %}{{ row.average|floatformat:2 }}%{% endif %}{% endfor %}</td>
+            <td>{% for row in class_ranking %}{% if row.student.pk == learner.pk %}{{ row.grade }}{% endif %}{% endfor %}</td>
+            <td><a class="btn btn-secondary btn-sm" href="{% url 'report_card' %}?school_class={{ school_class.pk }}&amp;term={{ term.pk }}&amp;student={{ learner.pk }}">Open Card</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+    {% else %}
+      <div class="empty-state"><h3>No learners in this class</h3><p>Register learners before generating report cards.</p></div>
+    {% endif %}
+  {% endif %}
+{% endblock %}

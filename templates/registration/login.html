@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Sign In | NCA-School-Management-System{% endblock %}
+{% block layout_class %}page-center{% endblock %}
+{% block main_class %}{% endblock %}
+{% block content %}
+  <section class="login-box">
+    <a class="back-link" href="{% url 'home' %}">&larr; Back to home</a>
+    <h1>NCA-School-Management-System Login</h1>
+    <p class="subtitle">Sign in with your assigned account.</p>
+
+    <form method="post" data-enhance="true" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <ul class="errorlist">{% for err in form.non_field_errors %}<li>{{ err }}</li>{% endfor %}</ul>
+      {% endif %}
+      <div class="form-group">
+        <label for="id_username">Username</label>
+        <input type="text" name="username" id="id_username" class="form-control" autocomplete="username" required value="{{ form.username.value|default:'' }}">
+        {% if form.username.errors %}<ul class="errorlist">{% for err in form.username.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="form-group">
+        <label for="id_password">Password</label>
+        <div class="password-field">
+          <input type="password" name="password" id="id_password" class="form-control" autocomplete="current-password" required>
+          <button type="button" class="password-toggle" data-password-toggle="id_password" aria-label="Show password">Show</button>
+        </div>
+        {% if form.password.errors %}<ul class="errorlist">{% for err in form.password.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <p class="helptext">Usernames are not case-sensitive. Passwords are case-sensitive.</p>
+      <p class="form-message" data-form-message aria-live="polite"></p>
+      <button type="submit" class="btn btn-primary btn-block" data-loading-text="Signing in...">Login</button>
+    </form>
+    <p class="form-note">Access is controlled by your assigned role (Admin or Teacher). Contact an administrator for account issues.</p>
+  </section>
+{% endblock %}

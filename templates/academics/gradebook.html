@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Gradebook | NCA-School-Management-System{% endblock %}
+{% block content %}
+  <div class="no-print">
+    <header class="page-header">
+      <p class="eyebrow">Marks</p>
+      <h1>Class Gradebook</h1>
+      <p>View every learner's performance across subjects for a term, or across all terms.</p>
+    </header>
+    <section class="form-card">
+      <form method="get" data-enhance="false">
+        {% if filter_form.non_field_errors %}<ul class="errorlist">{% for error in filter_form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+        <div class="filter-grid">
+          {% include 'school/_field.html' with field=filter_form.school_class %}
+          {% include 'school/_field.html' with field=filter_form.term %}
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Show Gradebook</button>
+          {% if school_class %}<a class="btn btn-secondary" href="{{ export_url }}">Export CSV</a>{% endif %}
+          <button type="button" class="btn btn-secondary" onclick="window.print()">Print</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  {% if school_class %}
+    <article class="report-card">
+      <header class="report-card-header">
+        <p class="eyebrow">NCA-School-Management-System</p>
+        <h1>Academic Gradebook</h1>
+        <p><strong>{{ school_class.name }}</strong> &middot; {% if term %}{{ term.name }} - {{ term.academic_year.name }}{% else %}All Terms{% endif %}</p>
+      </header>
+
+      {% if subjects %}
+        <section class="table-wrap">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Learner</th>
+                {% for subject in subjects %}<th>{{ subject.name }}</th>{% endfor %}
+                <th>Overall</th><th>Position</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}
+              <tr>
+                <td><strong>{{ row.student.full_name }}</strong></td>
+                {% for cell in row.cells %}
+                <td>
+                  {% if cell.average is not None %}{{ cell.average|floatformat:2 }}% ({{ cell.grade }}){% else %}-{% endif %}
+                </td>
+                {% endfor %}
+                <td>{% if row.overall_average is not None %}<strong>{{ row.overall_average|floatformat:2 }}% ({{ row.overall_grade }})</strong>{% else %}-{% endif %}</td>
+                <td>{{ row.position|default:'-' }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </section>
+      {% else %}
+        <div class="empty-state">
+          <h3>No marks yet</h3>
+          <p>No marks have been recorded for this class{% if term %} in {{ term.name }}{% endif %}.</p>
+          <a class="btn btn-primary no-print" href="{% url 'marks_register' %}">Enter Marks</a>
+        </div>
+      {% endif %}
+    </article>
+  {% endif %}
+{% endblock %}

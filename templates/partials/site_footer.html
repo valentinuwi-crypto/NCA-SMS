@@ -1,0 +1,39 @@
+<footer class="site-footer no-print">
+  <div class="footer-grid">
+    <section class="footer-col">
+      <h2>Contact</h2>
+      <p><strong>{{ school_profile.school_name|default:'NCA School' }}</strong></p>
+      {% if school_profile.address %}<p>{{ school_profile.address }}</p>{% endif %}
+      {% if school_profile.phone %}<p>Phone: <a href="tel:{{ school_profile.phone|urlencode }}">{{ school_profile.phone }}</a></p>{% endif %}
+      {% if school_profile.email %}<p>Email: <a href="mailto:{{ school_profile.email }}">{{ school_profile.email }}</a></p>{% endif %}
+      {% if school_profile.website %}<p>Web: <a href="{{ school_profile.website }}" rel="noopener noreferrer">{{ school_profile.website }}</a></p>{% endif %}
+    </section>
+
+    <section class="footer-col">
+      <h2>Quick links</h2>
+      <a href="{% url 'home' %}">Home</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+        <a href="{% url 'students_home' %}">Students &amp; Classes</a>
+        <a href="{% url 'report_card' %}">Report Cards</a>
+        {% if user.is_superuser or user.role == 'ADMIN' %}<a href="/dj-admin/">Admin settings</a>{% endif %}
+        <a href="{% url 'logout' %}">Logout</a>
+      {% else %}
+        <a href="{% url 'login' %}">Login</a>
+      {% endif %}
+    </section>
+
+    <section class="footer-col">
+      <h2>School office</h2>
+      <p>For learner registration, academic records, payments and report cards, please contact the school office during working hours.</p>
+      {% if user.is_superuser or user.role == 'ADMIN' %}
+        <p class="footer-hint">Update contact details and announcements in Django Admin.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="footer-bottom">
+    <span>&copy; {% now 'Y' %} {{ school_profile.school_name|default:'NCA School' }}. All rights reserved.</span>
+    <span>NCA-School-Management-System</span>
+  </div>
+</footer>

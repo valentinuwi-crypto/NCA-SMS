@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}NCA-School-Management-System{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body class="{% block body_class %}app-shell{% endblock %}">
+  {% include 'partials/site_header.html' %}
+
+  <div class="{% block layout_class %}app-layout{% endblock %}">
+    {% if user.is_authenticated %}
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand-block">
+        <h2 class="brand">NCA-School-</h2>
+        <p class="brand-sub">Management-System</p>
+      </div>
+      <div class="user-info">
+        <div class="name">{{ user.get_full_name|default:user.username }}</div>
+        <div class="role-badge">{{ user.role_label|default:"User" }}</div>
+      </div>
+      <nav>
+        <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a>
+        <div class="nav-section">School</div>
+        <a href="{% url 'students_home' %}" class="{% if 'student' in request.resolver_match.url_name or 'class' in request.resolver_match.url_name or 'enrollment' in request.resolver_match.url_name or 'promotion' in request.resolver_match.url_name %}active{% endif %}">Students &amp; Classes</a>
+        <a href="{% url 'registration' %}" class="{% if request.resolver_match.url_name == 'registration' %}active{% endif %}">Registration</a>
+        <a href="{% url 'registration_list' %}" class="{% if request.resolver_match.url_name == 'registration_list' %}active{% endif %}">Registration Records</a>
+        {% if user.is_superuser or user.role == 'ADMIN' %}
+        <div class="nav-section">Academic Setup</div>
+        <a href="{% url 'academic_year_list' %}" class="{% if 'academic_year' in request.resolver_match.url_name or 'term' in request.resolver_match.url_name %}active{% endif %}">Years &amp; Terms</a>
+        <a href="{% url 'subject_list' %}" class="{% if 'subject' in request.resolver_match.url_name and 'class' not in request.resolver_match.url_name %}active{% endif %}">Subjects</a>
+        <a href="{% url 'class_subject_list' %}" class="{% if 'class_subject' in request.resolver_match.url_name %}active{% endif %}">Class Subjects</a>
+        <a href="{% url 'enrollment_list' %}" class="{% if 'enrollment' in request.resolver_match.url_name %}active{% endif %}">Promotions &amp; Repeats</a>
+        {% endif %}
+        <div class="nav-section">Academics</div>
+        <a href="{% url 'note_list' %}" class="{% if 'note' in request.resolver_match.url_name %}active{% endif %}">Notes</a>
+        <a href="{% url 'exam_list' %}" class="{% if 'exam' in request.resolver_match.url_name %}active{% endif %}">Exams</a>
+        <a href="{% url 'attendance_list' %}" class="{% if request.resolver_match.url_name == 'attendance_list' %}active{% endif %}">Attendance</a>
+        <a href="{% url 'attendance_register' %}" class="{% if 'attendance_register' in request.resolver_match.url_name or request.resolver_match.url_name == 'attendance_create' %}active{% endif %}">Attendance Register</a>
+        <div class="nav-section">Marks &amp; Reports</div>
+        <a href="{% url 'mark_list' %}" class="{% if request.resolver_match.url_name == 'mark_list' %}active{% endif %}">Marks</a>
+        <a href="{% url 'marks_register' %}" class="{% if request.resolver_match.url_name == 'marks_register' %}active{% endif %}">Enter Marks</a>
+        <a href="{% url 'student_marks' %}" class="{% if request.resolver_match.url_name == 'student_marks' %}active{% endif %}">Check Student Marks</a>
+        <a href="{% url 'gradebook' %}" class="{% if 'gradebook' in request.resolver_match.url_name %}active{% endif %}">Gradebook</a>
+        <a href="{% url 'report_card' %}" class="{% if request.resolver_match.url_name == 'report_card' %}active{% endif %}">Report Cards</a>
+        <a href="{% url 'report_list' %}" class="{% if request.resolver_match.url_name == 'report_list' %}active{% endif %}">Reports</a>
+        {% if user.is_superuser or user.role == 'ADMIN' %}
+        <div class="nav-section">Administration</div>
+        <a href="{% url 'payment_list' %}" class="{% if 'payment' in request.resolver_match.url_name %}active{% endif %}">Payments</a>
+        <a href="/dj-admin/">Django Admin</a>
+        {% endif %}
+        <div class="nav-section">Account</div>
+        <a href="{% url 'logout' %}">Logout</a>
+      </nav>
+    </aside>
+    {% endif %}
+
+    <main class="{% block main_class %}main{% endblock %}">
+      {% if user.is_authenticated %}
+      <div class="topbar">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="{% url 'dashboard' %}">Home</a>
+          {% if breadcrumbs %}
+            {% for label, url_name in breadcrumbs %}
+              <span class="sep">/</span>
+              {% if url_name %}<a href="{% url url_name %}">{{ label }}</a>{% else %}<span aria-current="page">{{ label }}</span>{% endif %}
+            {% endfor %}
+          {% endif %}
+        </nav>
+      </div>
+      {% endif %}
+
+      {% include 'partials/messages.html' %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  {% include 'partials/site_footer.html' %}
+
+  <div id="loadingOverlay" class="loading-overlay" aria-hidden="true"><div class="spinner" aria-label="Loading"></div></div>
+</body>
+</html>

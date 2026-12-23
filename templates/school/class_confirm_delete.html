@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Delete Class | NCA-School-Management-System{% endblock %}
+{% block content %}
+  <header class="page-header"><h1>Delete Class</h1><p>This action cannot be undone.</p></header>
+  <section class="form-card">
+    <p>Are you sure you want to delete <strong>{{ object }}</strong>?</p>
+    <p class="form-note">Learners already assigned to this class will become unassigned.</p>
+    <form method="post" data-enhance="true">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-danger" data-loading-text="Deleting...">Yes, delete</button>
+        <a class="btn btn-secondary" href="{% url 'class_list' %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}
